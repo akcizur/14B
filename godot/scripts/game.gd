@@ -13,7 +13,7 @@ const SIDEWALK := Color("#858a80")
 const METAL := Color("#6d827e")
 
 var player: CharacterBody3D
-var ui: CanvasLayer
+var ui
 var started := false
 var interior_open := false
 
@@ -50,7 +50,9 @@ func _build_environment() -> void:
     environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
     environment.fog_enabled = true
     environment.fog_light_color = Color("#aeb7ad")
-    environment.fog_density = 0.008
+    environment.fog_depth_enabled = true
+    environment.fog_depth_begin = 32.0
+    environment.fog_depth_end = 190.0
     world_env.environment = environment
     add_child(world_env)
 
@@ -156,13 +158,13 @@ func _build_house(origin: Vector3, side: float, reference := false, index := 0) 
     for floor in range(4):
         var y := (levels[floor] + levels[floor + 1]) * 0.5 + 0.15
         for z_offset in [-2.7, 0.0, 2.7]:
-            var window := _box(house, "Facade glazing", Vector3(facade_side * (depth * 0.5 + 0.012), y, z_offset), Vector3(0.035, 1.15, 1.45), glass)
-            _box(house, "Window sill", Vector3(facade_side * (depth * 0.5 + 0.07), y - 0.62, z_offset), Vector3(0.16, 0.09, 1.62), accent)
-        _box(house, "Facade band", Vector3(facade_side * (depth * 0.5 + 0.04), levels[floor + 1] - 0.12, 0), Vector3(0.08, 0.11, width), accent if floor == 0 else side_mat)
+            var window := _box(house, "Facade glazing", Vector3(facade_side * (depth * 0.5 + 0.12), y, z_offset), Vector3(0.035, 1.15, 1.45), glass)
+            _box(house, "Window sill", Vector3(facade_side * (depth * 0.5 + 0.16), y - 0.62, z_offset), Vector3(0.16, 0.09, 1.62), accent)
+        _box(house, "Facade band", Vector3(facade_side * (depth * 0.5 + 0.15), levels[floor + 1] - 0.12, 0), Vector3(0.08, 0.11, width), accent if floor == 0 else side_mat)
     # Entry door faces the street. The first building has a working interaction point.
     var door_z := 0.0
-    _box(house, "Entrance recess", Vector3(facade_side * (depth * 0.5 + 0.025), 1.15, door_z), Vector3(0.06, 2.3, 1.25), _mat(Color("#4b5651")))
-    _box(house, "Entry door", Vector3(facade_side * (depth * 0.5 + 0.07), 1.08, door_z), Vector3(0.08, 2.08, 0.95), _mat(Color("#765d49")))
+    _box(house, "Entrance recess", Vector3(facade_side * (depth * 0.5 + 0.14), 1.15, door_z), Vector3(0.06, 2.3, 1.25), _mat(Color("#4b5651")))
+    _box(house, "Entry door", Vector3(facade_side * (depth * 0.5 + 0.22), 1.08, door_z), Vector3(0.08, 2.08, 0.95), _mat(Color("#765d49")))
     _box(house, "Entrance canopy", Vector3(facade_side * (depth * 0.5 + 0.45), 2.38, door_z), Vector3(0.9, 0.12, 1.8), accent)
     # Balconies on selected floors add vertical rhythm without neon clutter.
     if index % 2 == 0:
@@ -223,12 +225,12 @@ func _build_ui() -> void:
     ui.resume_requested.connect(_resume_game)
     ui.quit_requested.connect(_quit_game)
     ui.show_main_menu()
-    player.set_control_enabled(false)
+    player.call("set_control_enabled", false)
 
 func _start_game() -> void:
     started = true
     ui.hide_main_menu()
-    player.set_control_enabled(true)
+    player.call("set_control_enabled", true)
 
 func _resume_game() -> void:
     get_tree().paused = false
@@ -239,7 +241,7 @@ func _toggle_pause() -> void:
     var paused := not get_tree().paused
     get_tree().paused = paused
     ui.show_pause(paused)
-    player.set_control_enabled(not paused)
+    player.call("set_control_enabled", not paused)
 
 func _quit_game() -> void:
     get_tree().quit()
