@@ -97,6 +97,9 @@ func _add_button(panel: PanelContainer, text_value: String, callback: Callable) 
     button.pressed.connect(callback)
     column.add_child(button)
 
+func set_hud_text(value: String) -> void:
+    hud_label.text = value
+
 func show_main_menu() -> void:
     menu.visible = true
     pause_panel.visible = false
