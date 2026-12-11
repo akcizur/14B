@@ -80,3 +80,8 @@ The only active mode remains Free Play / Sandbox. No missions, progression, scor
 ## Assets
 
 The supplied asset archive did not include a complete license manifest. Confirm the original asset licences and attribution requirements before wider public distribution. The project keeps the models locally and does not hotlink third-party model files.
+
+
+## Godot remaster
+
+A separate native low-poly Godot 4 implementation is being developed in [godot/](godot/). It does not replace the Three.js web edition. See the [Godot project README](godot/README.md) for run instructions and current scope.
