@@ -1,18 +1,18 @@
 extends Node3D
 ## Procedural low-poly blockout. All dimensions are metres.
 ## Street profile B is a provisional 18 m study value, not approved canon.
-const STREET_HALF := 9.0
+const STREET_HALF := 8.8
 const BLOCK_LENGTH := 210.0
 var materials: Dictionary = {}
 
 func build_world() -> void:
 	_create_materials()
 	_add_box("Ground", Vector3(0, -0.45, 0), Vector3(600, 0.8, 320), materials.ground, true)
-	_add_box("MainStreet", Vector3(0, -0.02, 0), Vector3(18, 0.18, BLOCK_LENGTH), materials.road, false)
+	_add_box("MainStreet", Vector3(0, -0.02, 0), Vector3(7.0, 0.18, BLOCK_LENGTH), materials.road, false)
 	_add_box("RoadCenter", Vector3(0, 0.075, 0), Vector3(0.10, 0.025, BLOCK_LENGTH), materials.line, false)
 	for side in [-1, 1]:
-		_add_box("Sidewalk", Vector3(side * 5.2, 0.08, 0), Vector3(3.4, 0.28, BLOCK_LENGTH), materials.sidewalk, true)
-		_add_box("Curb", Vector3(side * 3.55, 0.17, 0), Vector3(0.22, 0.34, BLOCK_LENGTH), materials.concrete, true)
+		_add_box("Sidewalk", Vector3(side * 4.9, 0.08, 0), Vector3(2.2, 0.28, BLOCK_LENGTH), materials.sidewalk, true)
+		_add_box("Curb", Vector3(side * 3.65, 0.17, 0), Vector3(0.3, 0.34, BLOCK_LENGTH), materials.concrete, true)
 		_add_building_row(side)
 	_add_branch_street(-52.0, -1)
 	_add_branch_street(48.0, 1)
@@ -73,7 +73,7 @@ func _add_building_row(side: int) -> void:
 		var z := -94.0 + float(i) * 23.5
 		var width := 10.0 if i % 3 != 1 else 13.0
 		var height := [12.0, 15.0, 18.0, 14.0][i % 4]
-		var x := side * (STREET_HALF + width * 0.5 + 2.8)
+		var x := side * (STREET_HALF + width * 0.5)
 		_add_building(Vector3(x, 0, z), Vector3(width, height, 16.0 if i % 2 == 0 else 19.0), facade_materials[i % 3], i, side)
 
 func _add_building(origin: Vector3, dimensions: Vector3, facade: Material, seed: int, street_side: int) -> void:
