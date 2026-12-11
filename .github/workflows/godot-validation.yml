@@ -1,0 +1,30 @@
+name: Godot validation
+
+on:
+  push:
+    branches:
+      - remaster/godot-4-low-poly
+    paths:
+      - "godot/**"
+      - ".github/workflows/godot-validation.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "godot/**"
+      - ".github/workflows/godot-validation.yml"
+
+jobs:
+  import-and-smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot 4.4.1
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.4.1
+          use-dotnet: false
+          include-templates: false
+      - name: Import project
+        run: godot --headless --path godot --editor --quit
+      - name: Run main scene smoke test
+        run: godot --headless --path godot --quit-after 5

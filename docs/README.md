@@ -16,3 +16,7 @@ Technická dokumentace aktuální referenční etapy.
 - interiér odpovídá skutečné geometrii exteriéru;
 - bez interiérového vybavení před schválením konstrukce;
 - pouze Free Play / Sandbox.
+
+## Godot remaster
+
+- [Godot Remaster Plan](GODOT-REMASTER-PLAN.md): scope, implementation status, provisional world values and release gates.
