@@ -6,7 +6,7 @@ on:
       - "godot/**"
       - ".github/workflows/godot-check.yml"
   push:
-    branches: [main]
+    branches: [main, "godot/**"]
     paths:
       - "godot/**"
       - ".github/workflows/godot-check.yml"
