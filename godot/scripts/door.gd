@@ -4,7 +4,7 @@ extends StaticBody3D
 @export var return_destination := Vector3(-3.8, 0.08, 0.0)
 var inside := false
 
-func interact(actor: Node3D) -> void:
+func interact(actor: CharacterBody3D) -> void:
     inside = not inside
     actor.global_position = return_destination if inside else destination
     actor.velocity = Vector3.ZERO
