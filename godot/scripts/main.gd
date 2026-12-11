@@ -7,6 +7,7 @@ var hud: CanvasLayer
 var paused := false
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_environment()
 	var world := Node3D.new()
 	world.name = "World"
