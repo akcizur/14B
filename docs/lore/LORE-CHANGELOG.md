@@ -31,3 +31,9 @@ This log records important setting decisions and revisions. Implementation commi
 - Added / RECOMMENDATION: test a medium-scale blockout first (scenario values around 2.6 km habitat length, 1.5 km Main Street, 550 m usable width, 45 m façade-to-façade Main Street zone). These are scenario targets only, not approved dimensions.
 - Added / SCOPE PROPOSAL: first playable architecture test should be a contiguous 120–220 m street slice around one secondary-street intersection, rather than the whole street.
 - Explicitly kept gravity, habitat cross-section, air traffic heights, street final dimensions, and exact playable boundaries open.
+## 2026-12-11 — Masterplan Study C
+- Added / STUDY: three Main Street cross-section profiles: compact residential (12–16 m), standard residential spine (18–24 m), and occasional local-node widening (30–45 m).
+- Clarified that the prior 45 m façade-to-façade value should be treated as an occasional wide node study, not the default street width.
+- Retained existing prototype values (6.0 m road, 1.6 m sidewalks, 0.20 × 0.14 m curb, approx. 1.4 m setback) as references, not final Main Street rules.
+- Recommended profile B as the first blockout candidate, with a 7.0 m carriageway and 2.2 m clear sidewalks for comparison. All remain provisional.
+- Added façade/entrance continuity, street furniture, roofline, lighting, aerial clearance, and acceptance checks. No runtime geometry or configuration changed.
