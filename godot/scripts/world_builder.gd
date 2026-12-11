@@ -74,28 +74,29 @@ func _add_building_row(side: int) -> void:
 		var width := 10.0 if i % 3 != 1 else 13.0
 		var height := [12.0, 15.0, 18.0, 14.0][i % 4]
 		var x := side * (STREET_HALF + width * 0.5 + 2.8)
-		_add_building(Vector3(x, 0, z), Vector3(width, height, 16.0 if i % 2 == 0 else 19.0), facade_materials[i % 3], i)
+		_add_building(Vector3(x, 0, z), Vector3(width, height, 16.0 if i % 2 == 0 else 19.0), facade_materials[i % 3], i, side)
 
-func _add_building(origin: Vector3, dimensions: Vector3, facade: Material, seed: int) -> void:
+func _add_building(origin: Vector3, dimensions: Vector3, facade: Material, seed: int, street_side: int) -> void:
 	var root := Node3D.new()
 	root.name = "ResidentialBlock_%02d" % seed
 	root.position = origin
 	add_child(root)
 	_add_box_child(root, "FacadeMass", Vector3(0, dimensions.y * 0.5, 0), dimensions, facade, true)
 	_add_box_child(root, "RoofParapet", Vector3(0, dimensions.y + 0.28, 0), Vector3(dimensions.x + 0.35, 0.55, dimensions.z + 0.35), materials.concrete, false)
-	_add_box_child(root, "GroundPlinth", Vector3(0, 0.65, dimensions.z * 0.5 + 0.03), Vector3(dimensions.x, 1.3, 0.18), materials.dark, false)
+	var facade_x := -street_side * (dimensions.x * 0.5 + 0.105)
+	_add_box_child(root, "GroundPlinth", Vector3(facade_x, 0.65, 0), Vector3(0.18, 1.3, dimensions.z), materials.dark, false)
 	var floors := int(floor(dimensions.y / 3.0))
 	for floor_index in range(floors):
 		var y := 1.8 + float(floor_index) * 3.0
 		for column in range(3):
-			var x := -dimensions.x * 0.32 + float(column) * dimensions.x * 0.32
-			_add_box_child(root, "Window", Vector3(x, y, dimensions.z * 0.5 + 0.105), Vector3(1.55, 1.65, 0.12), materials.glass, false)
-			_add_box_child(root, "WindowFrame", Vector3(x, y + 0.86, dimensions.z * 0.5 + 0.19), Vector3(1.72, 0.12, 0.16), materials.concrete, false)
+			var z := -dimensions.z * 0.32 + float(column) * dimensions.z * 0.32
+			_add_box_child(root, "Window", Vector3(facade_x, y, z), Vector3(0.12, 1.65, 1.55), materials.glass, false)
+			_add_box_child(root, "WindowFrame", Vector3(facade_x - street_side * 0.08, y + 0.86, z), Vector3(0.16, 0.12, 1.72), materials.concrete, false)
 		if floor_index > 0 and seed % 2 == 0:
-			_add_box_child(root, "BalconySlab", Vector3(0, y - 0.8, dimensions.z * 0.5 + 0.8), Vector3(dimensions.x * 0.72, 0.16, 1.35), materials.concrete, false)
-			_add_box_child(root, "BalconyRail", Vector3(0, y - 0.2, dimensions.z * 0.5 + 1.42), Vector3(dimensions.x * 0.72, 0.8, 0.08), materials.metal, false)
-	_add_box_child(root, "Entrance", Vector3(0, 1.15, dimensions.z * 0.5 + 0.12), Vector3(1.35, 2.3, 0.14), materials.accent, false)
-	_add_box_child(root, "EntranceCanopy", Vector3(0, 2.45, dimensions.z * 0.5 + 0.8), Vector3(2.7, 0.18, 1.4), materials.dark, false)
+			_add_box_child(root, "BalconySlab", Vector3(facade_x - street_side * 0.8, y - 0.8, 0), Vector3(1.35, 0.16, dimensions.z * 0.72), materials.concrete, false)
+			_add_box_child(root, "BalconyRail", Vector3(facade_x - street_side * 1.42, y - 0.2, 0), Vector3(0.08, 0.8, dimensions.z * 0.72), materials.metal, false)
+	_add_box_child(root, "Entrance", Vector3(facade_x, 1.15, 0), Vector3(0.14, 2.3, 1.35), materials.accent, false)
+	_add_box_child(root, "EntranceCanopy", Vector3(facade_x - street_side * 0.8, 2.45, 0), Vector3(1.4, 0.18, 2.7), materials.dark, false)
 
 func _add_box_child(parent: Node3D, label: String, position: Vector3, size: Vector3, material: Material, collision: bool) -> void:
 	var holder: Node3D
