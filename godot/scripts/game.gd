@@ -18,6 +18,7 @@ var started := false
 var interior_open := false
 
 func _ready() -> void:
+    process_mode = Node.PROCESS_MODE_ALWAYS
     _build_environment()
     _build_street()
     _build_habitat_skyline()
@@ -134,36 +135,45 @@ func _build_house(origin: Vector3, side: float, reference := false, index := 0) 
     add_child(house)
     var width := 9.32
     var depth := 5.17
+    var facade_side := -side
     var levels := [0.0, 3.30, 5.77, 8.28, 11.95]
     var facade := _mat(PALE_CONCRETE if index % 3 == 0 else CONCRETE)
     var side_mat := _mat(Color("#9b9e91"))
     var accent := _mat(OCHRE if index % 2 == 0 else Color("#8c6551"))
     var glass := _mat(GLASS, 0.25, 0.18)
-    _box(house, "Main structural volume", Vector3(-side * 0.0, 6.7, 0), Vector3(depth, 13.4, width), facade, true)
+    # Separate wall planes leave a real entrance opening; the interior is not trapped inside a solid box.
+    _box(house, "Rear structural wall", Vector3(-facade_side * depth * 0.5, 6.7, 0), Vector3(0.18, 13.4, width), facade, true)
+    _box(house, "Left structural wall", Vector3(0, 6.7, -width * 0.5), Vector3(depth, 13.4, 0.18), facade, true)
+    _box(house, "Right structural wall", Vector3(0, 6.7, width * 0.5), Vector3(depth, 13.4, 0.18), facade, true)
+    var front_x := facade_side * depth * 0.5
+    var wing_width := (width - 1.35) * 0.5
+    for wing_sign in [-1.0, 1.0]:
+        _box(house, "Entrance facade wing", Vector3(front_x, 6.7, wing_sign * (0.675 + wing_width * 0.5)), Vector3(0.18, 13.4, wing_width), facade, true)
+    _box(house, "Facade above entrance", Vector3(front_x, 12.35, 0), Vector3(0.18, 2.1, 1.35), facade, true)
     _box(house, "Roof slab", Vector3(0, 13.48, 0), Vector3(depth + 0.35, 0.22, width + 0.35), DARK_CONCRETE)
     _box(house, "Ground plinth", Vector3(0, 0.24, 0), Vector3(depth + 0.12, 0.48, width + 0.12), side_mat)
     # Front and rear window rhythm, kept intentionally simple and readable.
     for floor in range(4):
         var y := (levels[floor] + levels[floor + 1]) * 0.5 + 0.15
         for z_offset in [-2.7, 0.0, 2.7]:
-            var window := _box(house, "Facade glazing", Vector3(side * (depth * 0.5 + 0.012), y, z_offset), Vector3(0.035, 1.15, 1.45), glass)
-            _box(house, "Window sill", Vector3(side * (depth * 0.5 + 0.07), y - 0.62, z_offset), Vector3(0.16, 0.09, 1.62), accent)
-        _box(house, "Facade band", Vector3(side * (depth * 0.5 + 0.04), levels[floor + 1] - 0.12, 0), Vector3(0.08, 0.11, width), accent if floor == 0 else side_mat)
+            var window := _box(house, "Facade glazing", Vector3(facade_side * (depth * 0.5 + 0.012), y, z_offset), Vector3(0.035, 1.15, 1.45), glass)
+            _box(house, "Window sill", Vector3(facade_side * (depth * 0.5 + 0.07), y - 0.62, z_offset), Vector3(0.16, 0.09, 1.62), accent)
+        _box(house, "Facade band", Vector3(facade_side * (depth * 0.5 + 0.04), levels[floor + 1] - 0.12, 0), Vector3(0.08, 0.11, width), accent if floor == 0 else side_mat)
     # Entry door faces the street. The first building has a working interaction point.
     var door_z := 0.0
-    _box(house, "Entrance recess", Vector3(side * (depth * 0.5 + 0.025), 1.15, door_z), Vector3(0.06, 2.3, 1.25), _mat(Color("#4b5651")))
-    _box(house, "Entry door", Vector3(side * (depth * 0.5 + 0.07), 1.08, door_z), Vector3(0.08, 2.08, 0.95), _mat(Color("#765d49")))
-    _box(house, "Entrance canopy", Vector3(side * (depth * 0.5 + 0.45), 2.38, door_z), Vector3(0.9, 0.12, 1.8), accent)
+    _box(house, "Entrance recess", Vector3(facade_side * (depth * 0.5 + 0.025), 1.15, door_z), Vector3(0.06, 2.3, 1.25), _mat(Color("#4b5651")))
+    _box(house, "Entry door", Vector3(facade_side * (depth * 0.5 + 0.07), 1.08, door_z), Vector3(0.08, 2.08, 0.95), _mat(Color("#765d49")))
+    _box(house, "Entrance canopy", Vector3(facade_side * (depth * 0.5 + 0.45), 2.38, door_z), Vector3(0.9, 0.12, 1.8), accent)
     # Balconies on selected floors add vertical rhythm without neon clutter.
     if index % 2 == 0:
         for floor in [1, 2]:
             var y := levels[floor + 1] - 0.8
-            _box(house, "Loggia slab", Vector3(side * (depth * 0.5 + 0.45), y, 0), Vector3(1.0, 0.12, 2.5), side_mat)
-            _box(house, "Loggia rail", Vector3(side * (depth * 0.5 + 0.9), y + 0.45, 0), Vector3(0.06, 0.8, 2.5), _mat(METAL, 0.55, 0.4))
+            _box(house, "Loggia slab", Vector3(facade_side * (depth * 0.5 + 0.45), y, 0), Vector3(1.0, 0.12, 2.5), side_mat)
+            _box(house, "Loggia rail", Vector3(facade_side * (depth * 0.5 + 0.9), y + 0.45, 0), Vector3(0.06, 0.8, 2.5), _mat(METAL, 0.55, 0.4))
     if reference:
         var door_body := StaticBody3D.new()
         door_body.name = "Front Door Interaction"
-        door_body.position = Vector3(side * (depth * 0.5 + 0.16), 1.1, door_z)
+        door_body.position = Vector3(facade_side * (depth * 0.5 + 0.16), 1.1, door_z)
         door_body.add_to_group("interactable")
         door_body.set_script(load("res://scripts/door.gd"))
         var door_shape := CollisionShape3D.new()
@@ -206,6 +216,7 @@ func _spawn_player() -> void:
 
 func _build_ui() -> void:
     ui = CanvasLayer.new()
+    ui.process_mode = Node.PROCESS_MODE_ALWAYS
     ui.set_script(UI_SCRIPT)
     add_child(ui)
     ui.start_requested.connect(_start_game)
