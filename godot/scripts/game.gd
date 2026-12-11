@@ -96,21 +96,21 @@ func _build_street() -> void:
     var sidewalk_mat := _mat(SIDEWALK)
     var curb_mat := _mat(Color("#c0bba9"))
     _box(self, "Habitat ground", Vector3(0, -0.22, 0), Vector3(70, 0.4, 250), ground_mat, true)
-    _box(self, "Main Street asphalt", Vector3(0, -0.015, 0), Vector3(6, 0.12, 210), road_mat)
+    _box(self, "Main Street asphalt", Vector3(0, -0.015, 0), Vector3(6, 0.12, 210), road_mat, true)
     for side in [-1.0, 1.0]:
-        _box(self, "Continuous sidewalk", Vector3(side * 3.8, 0.03, 0), Vector3(1.6, 0.18, 210), sidewalk_mat, true)
-        _box(self, "Curb", Vector3(side * 3.02, 0.12, 0), Vector3(0.18, 0.24, 210), curb_mat, true)
+        _box(self, "Continuous sidewalk", Vector3(side * 3.8, -0.045, 0), Vector3(1.6, 0.18, 210), sidewalk_mat, true)
+        _box(self, "Curb", Vector3(side * 3.02, 0.12, 0), Vector3(0.18, 0.24, 210), curb_mat)
         _box(self, "Entrance apron", Vector3(side * 5.0, 0.015, 0), Vector3(1.7, 0.1, 210), _mat(Color("#999b8c")))
     for z in range(-100, 105, 10):
         _box(self, "Road dash", Vector3(0, 0.052, float(z)), Vector3(0.09, 0.012, 3.2), _mat(Color("#b9b49c")))
-    _build_side_street(Vector3(-13, 0, -34), 24.0, true)
-    _build_side_street(Vector3(13, 0, 43), 24.0, false)
+    _build_side_street(Vector3(-13, 0, -33.75), 24.0, true)
+    _build_side_street(Vector3(13, 0, 47.25), 24.0, false)
 
 func _build_side_street(origin: Vector3, length: float, left_turn: bool) -> void:
-    var road := _box(self, "Secondary street", origin, Vector3(length, 0.12, 5.2), _mat(Color("#3c4542")))
+    var road := _box(self, "Secondary street", origin, Vector3(length, 0.12, 4.0), _mat(Color("#3c4542")), true)
     road.rotation.y = 0.0
     var axis := -1.0 if left_turn else 1.0
-    _box(self, "Branch sidewalk", origin + Vector3(0, 0.03, axis * 3.4), Vector3(length, 0.16, 1.5), _mat(SIDEWALK), true)
+    _box(self, "Branch sidewalk", origin + Vector3(0, -0.02, axis * 2.6), Vector3(length, 0.16, 1.2), _mat(SIDEWALK), true)
 
 func _build_habitat_skyline() -> void:
     # Distant structural ribs imply an enclosed artificial habitat without a visible glass dome.
@@ -251,7 +251,6 @@ func show_message(message: String) -> void:
         ui.show_message(message)
 
 func _process(_delta: float) -> void:
-    if player and started and not get_tree().paused:
+    if player and started and not get_tree().paused and ui:
         var p := player.global_position
-        if ui and ui.has_node("Control"):
-            pass
+        ui.call("set_hud_text", "D14  /  X %.1f  Z %.1f" % [p.x, p.z])
